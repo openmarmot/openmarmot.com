@@ -670,7 +670,7 @@
   }
 
   function layout() {
-    let top = Math.max(78, Math.min(104, H * 0.125));
+    let top = hudReserve();
     let bottom = 8;
     if (phase === "select") {
       const plaque = document.getElementById("plaque");
@@ -1987,15 +1987,44 @@
     }
   }
 
+  function hudReserve() {
+    if (phase === "select") return Math.max(78, Math.min(104, H * 0.125));
+    return hudBox().bottom + 10;
+  }
+
+  function hudBox() {
+    const pad = 10;
+    const gap = 14;
+    let yName = 14;
+    if (muteBtn && canvas) {
+      const cr = canvas.getBoundingClientRect();
+      const mr = muteBtn.getBoundingClientRect();
+      if (cr.height > 0 && mr.height > 0) yName = Math.max(14, mr.bottom - cr.top + 8);
+    }
+    const mid = W / 2;
+    const clock = "0:00";
+    const roundLabel = "round " + round;
+    ctx.font = "900 18px Inter, 'Noto Sans Display', sans-serif";
+    const clockW = ctx.measureText(clock).width;
+    ctx.font = "800 11px Inter, sans-serif";
+    const roundW = ctx.measureText(roundLabel).width;
+    const half = Math.max(clockW, roundW) / 2 + gap;
+    const bw = Math.max(72, Math.min(220, mid - half - pad));
+    return {
+      yName: yName,
+      mid: mid,
+      bw: bw,
+      leftX: pad,
+      rightX: W - pad - bw,
+      bottom: yName + 54
+    };
+  }
+
   function drawHUD(c, g) {
     if (phase === "select" || !player || !ai) return;
-    const left = player;
-    const right = ai;
-    const pad = 10;
-    const mutePad = 78;
-    const mid = W / 2;
-    const bw = Math.max(90, Math.min(200, mid - pad - 36, mid - mutePad - 8));
-    const yName = Math.max(12, g.top > 70 ? 14 : 12);
+    const box = hudBox();
+    const yName = box.yName;
+    const bw = box.bw;
     function side(f, x, alignRight) {
       const col = f.kind === "zoe" ? "#2ec4b6" : "#ff7a45";
       c.save();
@@ -2010,37 +2039,41 @@
       const pips = scores[f.kind];
       for (let i = 0; i < WINS; i++) {
         const px = alignRight ? nameX - tw - 10 - i * 13 : nameX + tw + 10 + i * 13;
+        if (px < x + 6 || px > x + bw - 6) continue;
+        if (Math.abs(px - box.mid) < 36) continue;
         c.beginPath();
         c.arc(px, yName, 4.2, 0, Math.PI * 2);
         c.fillStyle = i < pips ? col : "#efe4d4";
         c.fill();
         ink(c, 1.6);
       }
-      barMeter(c, x, yName + 12, bw, 12, f.poise / f.poiseMax, col);
+      barMeter(c, x, yName + 14, bw, 11, f.poise / f.poiseMax, col);
       const grip = 1 - Math.min(100, f.edge) / 100;
-      barMeter(c, x, yName + 28, bw * 0.62, 8, grip, grip < 0.35 ? "#e23d4a" : "#f0d29a");
+      const gripW = Math.min(bw * 0.7, bw - 4);
+      const gripX = alignRight ? x + bw - gripW : x;
+      barMeter(c, gripX, yName + 29, gripW, 7, grip, grip < 0.35 ? "#e23d4a" : "#f0d29a");
       c.font = "700 10px Inter, sans-serif";
       c.fillStyle = "#4a382c";
       c.textAlign = alignRight ? "right" : "left";
-      c.fillText(grip < 0.35 ? "slipping!" : "grip", alignRight ? x + bw : x, yName + 48);
+      c.fillText(grip < 0.35 ? "slipping!" : "grip", alignRight ? x + bw : x, yName + 46);
       c.restore();
     }
-    side(left, pad, false);
-    side(right, W - pad - mutePad - bw + 8, true);
+    side(player, box.leftX, false);
+    side(ai, box.rightX, true);
 
     c.save();
-    c.font = "900 18px Inter, 'Noto Sans Display', sans-serif";
     c.textAlign = "center";
     c.textBaseline = "middle";
+    c.font = "900 18px Inter, 'Noto Sans Display', sans-serif";
     const tcol = timer <= 8 && phase === "fight" ? "#e23d4a" : INK;
     c.lineWidth = 5;
     c.strokeStyle = "#fff6e8";
-    c.strokeText(fmtTime(timer), mid, yName + 8);
+    c.strokeText(fmtTime(timer), box.mid, yName + 16);
     c.fillStyle = tcol;
-    c.fillText(fmtTime(timer), mid, yName + 8);
+    c.fillText(fmtTime(timer), box.mid, yName + 16);
     c.font = "800 11px Inter, sans-serif";
     c.fillStyle = "#4a382c";
-    c.fillText("round " + round, mid, yName + 30);
+    c.fillText("round " + round, box.mid, yName + 36);
     c.restore();
   }
 
