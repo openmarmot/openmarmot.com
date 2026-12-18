@@ -1,2 +1,3 @@
 2026-12-17
 - Added website/zoe_chloe.html: King of the Chair, a mobile-first cartoon game where sisters Zoe and Chloe playfully tussle (Slap, Kick, Bite) over the prime spot in their armchair. Best of 3; the loser tumbles off the cushion onto the tiles and the winner curls up purring.
+- Stopped mobile Brave from zooming in when Slap, Kick, or Bite is tapped quickly, without dropping or doubling those taps.

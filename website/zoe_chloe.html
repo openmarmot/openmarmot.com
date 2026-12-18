@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#e7d2b6">
 <title>Zoe &amp; Chloe — King of the Chair</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23f6ead7'/%3E%3Cellipse cx='15' cy='20' rx='9' ry='6' fill='%23171418'/%3E%3Ccircle cx='22' cy='15' r='5.5' fill='%23171418'/%3E%3Cpath d='M18 12 L20 5 L23 12Z M23 12 L26 6 L28 13Z' fill='%23171418'/%3E%3Ccircle cx='23.5' cy='15' r='1.3' fill='%23d6e25a'/%3E%3C/svg%3E">
@@ -62,6 +62,11 @@
     touch-action: none;
   }
   button { font-family: inherit; touch-action: manipulation; }
+  button * { pointer-events: none; touch-action: manipulation; }
+  #stage, #select, #plaque, #dock, #bar, #bar-end, #status, #btn-mute {
+    touch-action: manipulation;
+  }
+  canvas, #bar-fight, .act, .act * { touch-action: none; }
   #btn-mute {
     position: absolute;
     z-index: 8;
@@ -207,8 +212,8 @@
     transform-origin: bottom center;
     pointer-events: none;
   }
-  .act:disabled { cursor: default; filter: saturate(0.75); }
-  .act:active:not(:disabled), .act.hot {
+  .act:disabled, .act[aria-disabled="true"] { cursor: default; filter: saturate(0.75); }
+  .act:active:not(:disabled):not([aria-disabled="true"]), .act.hot {
     transform: translateY(3px);
     box-shadow: 0 1px 0 var(--ink);
   }
@@ -1030,7 +1035,11 @@
         const total = MOVES[name].gap * gapMul(player.kind, name);
         const p = total > 0 && cd > 0 ? cd / total : 0;
         btn.style.setProperty("--p", String(Math.max(0, Math.min(1, p))));
-        btn.disabled = !(canAct(player) && cd <= 0);
+        const ready = !!(canAct(player) && cd <= 0);
+        // A disabled control drops the touch. Mobile Brave then treats the
+        // next rapid tap as a double-tap zoom, so keep the button hittable.
+        btn.disabled = false;
+        btn.setAttribute("aria-disabled", ready ? "false" : "true");
         btn.classList.toggle("hot", player.move === name && (player.phase === "startup" || player.phase === "active"));
       }
     }
@@ -2111,19 +2120,72 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function bindPress(btn, fn) {
-    let stamp = 0;
-    btn.addEventListener("pointerdown", function (e) {
-      e.preventDefault();
-      stamp = performance.now();
-      fn();
-    });
-    btn.addEventListener("click", function () {
-      if (performance.now() - stamp < 450) return;
-      fn();
-    });
+  function blockNativeGesture(e) {
+    if (e.cancelable) e.preventDefault();
   }
 
+  function installZoomGuards() {
+    const appEl = document.getElementById("app");
+    ["gesturestart", "gesturechange", "gestureend"].forEach(function (type) {
+      document.addEventListener(type, blockNativeGesture, { capture: true, passive: false });
+    });
+    appEl.addEventListener("dblclick", blockNativeGesture, { capture: true });
+    appEl.addEventListener("touchstart", function (e) {
+      if (e.touches.length > 1) blockNativeGesture(e);
+    }, { capture: true, passive: false });
+    appEl.addEventListener("touchmove", function (e) {
+      if (e.touches.length > 1) blockNativeGesture(e);
+    }, { capture: true, passive: false });
+    let lastTouchEnd = 0;
+    appEl.addEventListener("touchend", function (e) {
+      const t = performance.now();
+      if (t - lastTouchEnd <= 350) blockNativeGesture(e);
+      lastTouchEnd = t;
+    }, { capture: true, passive: false });
+    canvas.addEventListener("touchstart", blockNativeGesture, { passive: false });
+    canvas.addEventListener("dblclick", blockNativeGesture);
+  }
+
+  function bindPress(btn, fn) {
+    let stamp = 0;
+    let sawDown = false;
+    function down(e) {
+      blockNativeGesture(e);
+      const t = performance.now();
+      if (sawDown && t - stamp < 80) return;
+      sawDown = true;
+      stamp = t;
+      fn();
+    }
+    btn.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (e.isPrimary === false) return;
+      down(e);
+    });
+    btn.addEventListener("touchstart", function (e) {
+      if (e.touches && e.touches.length > 1) {
+        blockNativeGesture(e);
+        return;
+      }
+      down(e);
+    }, { passive: false });
+    btn.addEventListener("pointerup", function () { sawDown = false; });
+    btn.addEventListener("pointercancel", function () { sawDown = false; });
+    btn.addEventListener("touchend", function (e) {
+      sawDown = false;
+      blockNativeGesture(e);
+    }, { passive: false });
+    btn.addEventListener("click", function (e) {
+      if (performance.now() - stamp < 700) {
+        blockNativeGesture(e);
+        return;
+      }
+      fn();
+    });
+    btn.addEventListener("dblclick", blockNativeGesture);
+  }
+
+  installZoomGuards();
   bindPress(buttons.slap, function () { tryMove(player, "slap"); });
   bindPress(buttons.kick, function () { tryMove(player, "kick"); });
   bindPress(buttons.bite, function () { tryMove(player, "bite"); });
@@ -2131,7 +2193,7 @@
   bindPress(document.getElementById("pick-chloe"), function () { startMatch("chloe"); });
   bindPress(document.getElementById("btn-rematch"), rematch);
   bindPress(document.getElementById("btn-switch"), toSelect);
-  muteBtn.addEventListener("click", function () { setMuted(!muted); });
+  bindPress(muteBtn, function () { setMuted(!muted); });
 
   window.addEventListener("keydown", function (e) {
     const k = e.key.toLowerCase();
