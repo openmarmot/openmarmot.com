@@ -237,6 +237,7 @@
             <svg viewBox="0 0 120 80" aria-hidden="true">
               <path d="M18 48 C10 30 22 22 34 28" fill="none" stroke="#171418" stroke-width="4" stroke-linecap="round"/>
               <ellipse cx="58" cy="50" rx="34" ry="16" fill="#1b1b22" stroke="#171418" stroke-width="3"/>
+              <ellipse cx="50" cy="46" rx="12" ry="4" fill="#3a3a44"/>
               <circle cx="88" cy="40" r="14" fill="#1b1b22" stroke="#171418" stroke-width="3"/>
               <path d="M80 30 L84 14 L90 30" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
               <path d="M90 28 L98 16 L100 32" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
@@ -244,8 +245,6 @@
               <ellipse cx="93" cy="40" rx="3.2" ry="4.2" fill="#e4f08a"/>
               <ellipse cx="84" cy="40.4" rx="1.1" ry="2.4" fill="#1c1808"/>
               <ellipse cx="93" cy="40.4" rx="1.1" ry="2.4" fill="#1c1808"/>
-              <path d="M78 44 h16" stroke="#2ec4b6" stroke-width="4" stroke-linecap="round"/>
-              <circle cx="86" cy="48" r="3" fill="#bff6ef" stroke="#171418" stroke-width="1.5"/>
             </svg>
             <span class="nm">Zoe</span>
             <span class="trait">Quick &amp; nimble</span>
@@ -255,6 +254,7 @@
             <svg viewBox="0 0 120 80" aria-hidden="true">
               <path d="M22 52 C14 40 24 34 34 40" fill="none" stroke="#171418" stroke-width="6" stroke-linecap="round"/>
               <ellipse cx="58" cy="50" rx="30" ry="22" fill="#1b1b22" stroke="#171418" stroke-width="3"/>
+              <ellipse cx="52" cy="46" rx="11" ry="5" fill="#3a3a44"/>
               <circle cx="86" cy="38" r="16" fill="#1b1b22" stroke="#171418" stroke-width="3"/>
               <path d="M76 28 Q80 16 86 28" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
               <path d="M88 26 Q94 15 100 30" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
@@ -262,8 +262,6 @@
               <circle cx="92" cy="38" r="4.4" fill="#e4f08a"/>
               <ellipse cx="81" cy="38.5" rx="1.4" ry="2.6" fill="#1c1808"/>
               <ellipse cx="92" cy="38.5" rx="1.4" ry="2.6" fill="#1c1808"/>
-              <path d="M74 46 h18" stroke="#ff7a45" stroke-width="5" stroke-linecap="round"/>
-              <circle cx="84" cy="51" r="3.3" fill="#ffd0bc" stroke="#171418" stroke-width="1.5"/>
             </svg>
             <span class="nm">Chloe</span>
             <span class="trait">Heavy &amp; sturdy</span>
@@ -702,7 +700,8 @@
     const backH = phase === "select"
       ? Math.min(bandH * 0.42, 200 * s)
       : Math.min(bandH * 0.40, 250 * s);
-    let seatTop = floorY - seatH * 0.78;
+    const legRoom = 32 * s;
+    let seatTop = floorY - legRoom - seatH * 0.7;
     let backTop = seatTop - backH + seatH * 0.42;
     if (backTop < bandTop + 4) {
       const shift = bandTop + 4 - backTop;
@@ -1119,21 +1118,62 @@
     const backW = g.seatW * 0.7;
     const bx = g.seatCx - backW / 2;
 
+    const footY = g.floorY + 3;
+    const legTop = Math.min(g.seatTop + g.seatH * 0.92, footY - Math.max(20, 26 * s));
+    const shadow = c.createRadialGradient(g.seatCx, footY, 6 * s, g.seatCx, footY, g.seatW * 0.52);
+    shadow.addColorStop(0, "rgba(70, 32, 18, 0.30)");
+    shadow.addColorStop(1, "rgba(70, 32, 18, 0)");
+    c.fillStyle = shadow;
+    c.beginPath();
+    c.ellipse(g.seatCx, footY + 1, g.seatW * 0.5, Math.max(8, 11 * s), 0, 0, Math.PI * 2);
+    c.fill();
+
+    function woodLeg(x1, y1, x2, y2, w) {
+      woodTube(c, function () {
+        c.beginPath();
+        c.moveTo(x1, y1);
+        c.lineTo(x2, y2);
+      }, w);
+      c.fillStyle = "#e8c98e";
+      c.beginPath();
+      c.ellipse(x2, y2 + 1, w * 0.55, Math.max(2.5, w * 0.22), 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "#5c3b22";
+      c.lineWidth = 2;
+      c.stroke();
+    }
+    const spread = g.seatW * 0.36;
+    const inset = g.seatW * 0.2;
+    woodLeg(g.seatCx - inset, legTop - 4 * s, g.seatCx - inset * 0.9, footY, 8 * s);
+    woodLeg(g.seatCx + inset, legTop - 4 * s, g.seatCx + inset * 0.9, footY, 8 * s);
+
     function crest() {
       c.beginPath();
       c.moveTo(g.seatCx - g.seatW * 0.38, g.backTop + 10 * s);
       c.quadraticCurveTo(g.seatCx, g.backTop - 16 * s, g.seatCx + g.seatW * 0.38, g.backTop + 10 * s);
     }
     function arm(side) {
-      const bow = g.seatCx + side * g.seatW * 0.6;
+      const bow = g.seatCx + side * g.seatW * 0.58;
+      const footX = g.seatCx + side * spread;
       c.beginPath();
-      c.moveTo(g.seatCx + side * g.seatW * 0.32, g.backTop + 4 * s);
-      c.quadraticCurveTo(bow, g.backTop + g.backH * 0.55, g.seatCx + side * g.seatW * 0.5, g.seatTop + g.seatH * 0.85);
-      c.quadraticCurveTo(g.seatCx + side * g.seatW * 0.42, g.floorY - 8, g.seatCx + side * g.seatW * 0.22, g.floorY + 18);
+      c.moveTo(g.seatCx + side * g.seatW * 0.32, g.backTop + 8 * s);
+      c.quadraticCurveTo(bow, g.backTop + g.backH * 0.62, g.seatCx + side * g.seatW * 0.46, legTop);
+      c.quadraticCurveTo(g.seatCx + side * g.seatW * 0.42, (legTop + footY) / 2, footX, footY);
     }
     woodTube(c, crest, 11 * s);
-    woodTube(c, function () { arm(-1); }, 15 * s);
-    woodTube(c, function () { arm(1); }, 15 * s);
+    woodTube(c, function () { arm(-1); }, 13 * s);
+    woodTube(c, function () { arm(1); }, 13 * s);
+    function railFoot(x) {
+      c.fillStyle = "#e8c98e";
+      c.beginPath();
+      c.ellipse(x, footY + 1, 9 * s, 3.4 * s, 0, 0, Math.PI * 2);
+      c.fill();
+      c.strokeStyle = "#5c3b22";
+      c.lineWidth = 2;
+      c.stroke();
+    }
+    railFoot(g.seatCx - spread);
+    railFoot(g.seatCx + spread);
 
     pathRound(c, bx, g.backTop, backW, g.backH, 16 * s);
     c.fillStyle = "#8b929a";
@@ -1154,10 +1194,12 @@
     pathRound(c, bx, g.backTop, backW, g.backH, 16 * s);
     ink(c, 4 * s);
 
-    pathRound(c, sx, g.seatTop + g.seatH * 0.42, g.seatW, g.seatH * 0.72, 16 * s);
+    const frontY = g.seatTop + g.seatH * 0.4;
+    const frontH = Math.max(16 * s, legTop - frontY + 8 * s);
+    pathRound(c, sx, frontY, g.seatW, frontH, 16 * s);
     c.fillStyle = "#7a8188";
     c.fill();
-    pathRound(c, sx, g.seatTop + g.seatH * 0.42, g.seatW, g.seatH * 0.72, 16 * s);
+    pathRound(c, sx, frontY, g.seatW, frontH, 16 * s);
     ink(c, 4 * s);
 
     pathRound(c, sx + 8 * s, g.seatTop, g.seatW - 16 * s, g.seatH * 0.58, 14 * s);
@@ -1185,54 +1227,7 @@
     c.fill();
     c.restore();
 
-    drawHoodie(c, g);
     drawBlanket(c, g);
-
-    c.fillStyle = "rgba(70, 32, 20, 0.18)";
-    c.beginPath();
-    c.ellipse(g.seatCx, g.floorY + 8, g.seatW * 0.42, 10 * s, 0, 0, Math.PI * 2);
-    c.fill();
-  }
-
-  function drawHoodie(c, g) {
-    const s = g.s;
-    c.save();
-    c.translate(g.seatCx - 4 * s, g.seatTop + 2 * s);
-    c.fillStyle = "#1e1e24";
-    c.beginPath();
-    c.ellipse(34 * s, 12 * s, 20 * s, 8 * s, 0.7, 0, Math.PI * 2);
-    c.fill();
-    ink(c, 3 * s);
-    c.fillStyle = "#f2f0ea";
-    c.beginPath();
-    c.arc(48 * s, 16 * s, 3.2 * s, 0, Math.PI * 2);
-    c.fill();
-    pathRound(c, -36 * s, -4 * s, 70 * s, 26 * s, 12 * s);
-    c.fillStyle = "#2a2a32";
-    c.fill();
-    ink(c, 3 * s);
-    c.beginPath();
-    c.arc(-2 * s, -6 * s, 16 * s, Math.PI * 0.82, Math.PI * 2.18);
-    c.arc(-2 * s, -1 * s, 8 * s, Math.PI * 2.05, Math.PI * 0.95, true);
-    c.closePath();
-    c.fillStyle = "#23232a";
-    c.fill();
-    ink(c, 3 * s);
-    c.strokeStyle = "#d9d4cc";
-    c.lineWidth = 1.6 * s;
-    c.beginPath();
-    c.moveTo(-6 * s, 2 * s);
-    c.quadraticCurveTo(-2 * s, 10 * s, 2 * s, 4 * s);
-    c.moveTo(2 * s, 2 * s);
-    c.quadraticCurveTo(6 * s, 11 * s, 10 * s, 3 * s);
-    c.stroke();
-    c.strokeStyle = "rgba(255,255,255,0.22)";
-    c.lineWidth = 2 * s;
-    c.beginPath();
-    c.moveTo(-20 * s, 6 * s);
-    c.quadraticCurveTo(-4 * s, 14 * s, 12 * s, 5 * s);
-    c.stroke();
-    c.restore();
   }
 
   function drawBlanket(c, g) {
@@ -1379,22 +1374,6 @@
     }
   }
 
-  function collar(c, kind, x, y, rot) {
-    c.save();
-    c.translate(x, y);
-    c.rotate(rot || 0.3);
-    c.fillStyle = kind === "zoe" ? "#2ec4b6" : "#ff7a45";
-    pathRound(c, -11, -4, 22, 8, 4);
-    c.fill();
-    ink(c, 2);
-    c.beginPath();
-    c.arc(0, 8, 4.2, 0, Math.PI * 2);
-    c.fillStyle = kind === "zoe" ? "#d8fff8" : "#ffe1d4";
-    c.fill();
-    ink(c, 2);
-    c.restore();
-  }
-
   function limb(c, x1, y1, x2, y2, w) {
     c.lineCap = "round";
     c.strokeStyle = INK;
@@ -1538,17 +1517,12 @@
     c.beginPath();
     c.ellipse(-6, bodyCy - 6, bodyRx * 0.55, bodyRy * 0.42, -0.5, 0, Math.PI * 2);
     c.clip();
-    c.fillStyle = "rgba(255,255,255,0.13)";
+    c.fillStyle = "rgba(190, 190, 200, 0.22)";
     c.fillRect(-80, -120, 80, 80);
     c.restore();
     c.beginPath();
     c.ellipse(-2, bodyCy, bodyRx, bodyRy, 0, 0, Math.PI * 2);
     ink(c, 3.5);
-    c.strokeStyle = zoe ? "rgba(80, 220, 206, 0.7)" : "rgba(255, 150, 100, 0.75)";
-    c.lineWidth = 3;
-    c.beginPath();
-    c.ellipse(-8, bodyCy - 2, bodyRx * 0.78, bodyRy * 0.72, 0, Math.PI * 0.75, Math.PI * 1.35);
-    c.stroke();
 
     if (!zoe) {
       c.fillStyle = FUR;
@@ -1575,7 +1549,7 @@
     c.beginPath();
     c.arc(headX, headY, headR, 0, Math.PI * 2);
     c.clip();
-    c.fillStyle = "rgba(255,255,255,0.14)";
+    c.fillStyle = "rgba(190, 190, 200, 0.28)";
     c.beginPath();
     c.ellipse(headX - 6, headY - 8, 10, 7, -0.6, 0, Math.PI * 2);
     c.fill();
@@ -1583,8 +1557,6 @@
     c.beginPath();
     c.arc(headX, headY, headR, 0, Math.PI * 2);
     ink(c, 3.5);
-
-    collar(c, kind, headX - 14, headY + 14, 0.45);
 
     c.save();
     c.translate(headX, headY + 1);
@@ -1645,17 +1617,12 @@
     c.beginPath();
     c.ellipse(-8, -6, rx * 0.5, ry * 0.4, -0.4, 0, Math.PI * 2);
     c.clip();
-    c.fillStyle = "rgba(255,255,255,0.12)";
+    c.fillStyle = "rgba(190, 190, 200, 0.22)";
     c.fillRect(-80, -50, 70, 40);
     c.restore();
     c.beginPath();
     c.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
     ink(c, 3.5);
-    c.strokeStyle = zoe ? "rgba(80, 220, 206, 0.65)" : "rgba(255, 150, 100, 0.7)";
-    c.lineWidth = 3;
-    c.beginPath();
-    c.ellipse(-4, -2, rx * 0.8, ry * 0.7, 0, Math.PI * 0.85, Math.PI * 1.4);
-    c.stroke();
 
     const hx = rx * 0.55;
     const hy = -ry * 0.55;
@@ -1667,7 +1634,6 @@
     c.arc(hx, hy, hr, 0, Math.PI * 2);
     c.fill();
     ink(c, 3.5);
-    collar(c, kind, hx - 12, hy + 12, 0.5);
     c.save();
     c.translate(hx, hy);
     drawEyes(c, kind, blink, "happy");
@@ -1699,11 +1665,13 @@
     c.ellipse(0, 0, zoe ? 48 : 46, zoe ? 26 : 34, 0, 0, Math.PI * 2);
     c.fill();
     ink(c, 3.5);
-    c.strokeStyle = zoe ? "rgba(80, 220, 206, 0.6)" : "rgba(255, 150, 100, 0.65)";
-    c.lineWidth = 3;
+    c.save();
     c.beginPath();
     c.ellipse(0, -4, zoe ? 30 : 28, zoe ? 12 : 16, 0, Math.PI, Math.PI * 2);
-    c.stroke();
+    c.clip();
+    c.fillStyle = "rgba(190, 190, 200, 0.2)";
+    c.fillRect(-80, -40, 160, 40);
+    c.restore();
 
     const legs = zoe
       ? [[-22, -8, -30, -32], [-6, -12, -4, -38], [12, -10, 16, -34], [26, -6, 34, -28]]
@@ -1735,7 +1703,6 @@
     c.arc(hx, hy, hr, 0, Math.PI * 2);
     c.fill();
     ink(c, 3.5);
-    collar(c, kind, hx - 6, hy + 12, 0.1);
     c.save();
     c.translate(hx, hy);
     drawEyes(c, kind, blink, "dizzy");
