@@ -1,5 +1,6 @@
 # openmarmot.com
 
-A single static page: `website/index.html`.
+Static site in `website/`. Pushes to `main` sync that folder to S3 and delete objects that are no longer in it.
 
-Pushes to `main` sync `website/` to S3 and delete objects that are no longer in that folder.
+- `website/index.html` — landing page
+- `website/zoe_chloe.html` — King of the Chair, a cartoon tussle between sisters Zoe and Chloe
