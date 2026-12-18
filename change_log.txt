@@ -1,3 +1,9 @@
 2026-12-17
 - Added website/zoe_chloe.html: King of the Chair, a mobile-first cartoon game where sisters Zoe and Chloe playfully tussle (Slap, Kick, Bite) over the prime spot in their armchair. Best of 3; the loser tumbles off the cushion onto the tiles and the winner curls up purring.
 - Stopped mobile Brave from zooming in when Slap, Kick, or Bite is tapped quickly, without dropping or doubling those taps.
+- Bringing Zoe and Chloe closer together on the chair and adding a knockback component: hits shove the defender back (and sideways) with a visible lunge, so every move has a range — and a whiff pop when the target is out of reach. The AI only commits to moves that can actually land, and idles when the cats are too far apart.
+- Made the round/banner text orange with an ink outline (like the TUSSLE! pop) and sized the outline to the text length, so announcements stay readable instead of fusing into a black blob.
+- Reworked the cats with matching silhouettes: Zoe long and lean, Chloe a touch chunkier (both in stand, loaf and flop poses), and slimmed/lowered their whiskers so they no longer cover the eyes, with the happy eyes nudged up.
+- Dropped Zoe's separate neck blob — her head now sits flush on her body, matching the loaves, without the odd pinch.
+- Zoe's head now sits flush on her body (no separate neck), matching her loaf silhouette. Tail tips are flat-ended instead of lollipop balls on branch-stick tails.
+- Raised Zoe's head so it sits level with Chloe's, still flowing into her long body without a neck pinch.
