@@ -247,7 +247,7 @@
               <path d="M80 30 L84 14 L90 30" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
               <path d="M90 28 L98 16 L100 32" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
               <g class="santa-hat" hidden>
-                <path d="M74 28 C76 16 90 10 99 15 C93 6 80 4 71 13 C69 19 71 26 74 28Z" fill="#d7263d" stroke="#24180f" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M75 29 C73 18 78 9 88 11 C82 5 72 8 70 16 C69 22 72 28 75 29Z" fill="#d7263d" stroke="#24180f" stroke-width="2.2" stroke-linejoin="round"/>
                 <ellipse cx="87" cy="27.5" rx="15" ry="3.4" fill="#fff6e8" stroke="#24180f" stroke-width="2.2"/>
                 <circle cx="71" cy="12" r="4" fill="#fff6e8" stroke="#24180f" stroke-width="2.2"/>
               </g>
@@ -269,7 +269,7 @@
               <path d="M76 28 Q80 16 86 28" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
               <path d="M88 26 Q94 15 100 30" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
               <g class="santa-hat" hidden>
-                <path d="M70 26 C73 13 89 6 100 12 C92 3 76 1 67 11 C65 17 67 24 70 26Z" fill="#d7263d" stroke="#24180f" stroke-width="2.2" stroke-linejoin="round"/>
+                <path d="M72 27 C70 15 77 6 89 9 C82 2 70 5 67 14 C66 20 69 26 72 27Z" fill="#d7263d" stroke="#24180f" stroke-width="2.2" stroke-linejoin="round"/>
                 <ellipse cx="86" cy="25.5" rx="17" ry="3.6" fill="#fff6e8" stroke="#24180f" stroke-width="2.2"/>
                 <circle cx="67" cy="10" r="4.4" fill="#fff6e8" stroke="#24180f" stroke-width="2.2"/>
               </g>
@@ -1338,12 +1338,21 @@
   }
 
   function santaCapPath(c, brimRx, brimY, hr, tipX, tipY) {
+    const leftX = -brimRx * 0.88;
+    const rightX = brimRx * 0.78;
     c.beginPath();
-    c.moveTo(-brimRx * 0.9, brimY);
-    c.bezierCurveTo(-brimRx * 0.72, brimY - hr * 0.72, -hr * 0.18, brimY - hr * 0.95, hr * 0.34, brimY - hr * 0.78);
-    c.quadraticCurveTo(hr * 0.5, brimY - hr * 0.42, hr * 0.22, brimY - hr * 0.18);
-    c.bezierCurveTo(hr * 0.08, brimY - hr * 1.18, tipX + hr * 0.42, tipY - hr * 0.08, tipX, tipY);
-    c.bezierCurveTo(tipX + hr * 0.18, tipY + hr * 0.5, -hr * 0.28, brimY - hr * 0.42, -brimRx * 0.22, brimY);
+    c.moveTo(leftX, brimY);
+    c.bezierCurveTo(
+      leftX - hr * 0.04, brimY - hr * 0.58,
+      tipX - hr * 0.2, tipY + hr * 0.4,
+      tipX, tipY
+    );
+    c.bezierCurveTo(
+      tipX + hr * 0.58, tipY + hr * 0.1,
+      rightX + hr * 0.1, brimY - hr * 0.68,
+      rightX, brimY
+    );
+    c.quadraticCurveTo((leftX + rightX) * 0.5, brimY + hr * 0.06, leftX, brimY);
     c.closePath();
   }
 

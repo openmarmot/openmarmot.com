@@ -1,5 +1,6 @@
 2026-12-23
 - Dressed Zoe and Chloe in Santa hats throughout December: red drooping caps with fluffy white trim and a pom-pom, sitting on their heads in stand, loaf, and flop poses.
+- Redrew the Santa hat caps as simple solid cones so the red fill no longer crosses itself and leaves a hole.
 
 2026-12-17
 - Added website/zoe_chloe.html: King of the Chair, a mobile-first cartoon game where sisters Zoe and Chloe playfully tussle (Slap, Kick, Bite) over the prime spot in their armchair. Best of 3; the loser tumbles off the cushion onto the tiles and the winner curls up purring.
