@@ -246,6 +246,11 @@
               <circle cx="88" cy="40" r="14" fill="#1b1b22" stroke="#171418" stroke-width="3"/>
               <path d="M80 30 L84 14 L90 30" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
               <path d="M90 28 L98 16 L100 32" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
+              <g class="santa-hat" hidden>
+                <path d="M75 29 C73 18 78 9 88 11 C82 5 72 8 70 16 C69 22 72 28 75 29Z" fill="#d7263d" stroke="#24180f" stroke-width="2.2" stroke-linejoin="round"/>
+                <ellipse cx="87" cy="27.5" rx="15" ry="3.4" fill="#fff6e8" stroke="#24180f" stroke-width="2.2"/>
+                <circle cx="71" cy="12" r="4" fill="#fff6e8" stroke="#24180f" stroke-width="2.2"/>
+              </g>
               <ellipse cx="84" cy="40" rx="3.2" ry="4.2" fill="#e4f08a"/>
               <ellipse cx="93" cy="40" rx="3.2" ry="4.2" fill="#e4f08a"/>
               <ellipse cx="84" cy="40.4" rx="1.1" ry="2.4" fill="#1c1808"/>
@@ -263,6 +268,11 @@
               <circle cx="86" cy="38" r="16" fill="#1b1b22" stroke="#171418" stroke-width="3"/>
               <path d="M76 28 Q80 16 86 28" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
               <path d="M88 26 Q94 15 100 30" fill="#1b1b22" stroke="#171418" stroke-width="3" stroke-linejoin="round"/>
+              <g class="santa-hat" hidden>
+                <path d="M72 27 C70 15 77 6 89 9 C82 2 70 5 67 14 C66 20 69 26 72 27Z" fill="#d7263d" stroke="#24180f" stroke-width="2.2" stroke-linejoin="round"/>
+                <ellipse cx="86" cy="25.5" rx="17" ry="3.6" fill="#fff6e8" stroke="#24180f" stroke-width="2.2"/>
+                <circle cx="67" cy="10" r="4.4" fill="#fff6e8" stroke="#24180f" stroke-width="2.2"/>
+              </g>
               <circle cx="81" cy="38" r="4.4" fill="#e4f08a"/>
               <circle cx="92" cy="38" r="4.4" fill="#e4f08a"/>
               <ellipse cx="81" cy="38.5" rx="1.4" ry="2.6" fill="#1c1808"/>
@@ -333,6 +343,9 @@
   const FUR_DEEP = "#121218";
   const ROUND_TIME = 30;
   const WINS = 2;
+  const SANTA_HATS = new Date().getMonth() === 11;
+  const SANTA_RED = "#d7263d";
+  const SANTA_FUR = "#fff6e8";
 
   const MOVES = {
     slap: { startup: 0.08, active: 0.10, recovery: 0.18, gap: 0.48, dmg: 7, push: 3, stun: 0.18, pop: "SLAP!", color: "#ffe14a" },
@@ -1324,6 +1337,86 @@
     c.closePath();
   }
 
+  function santaCapPath(c, brimRx, brimY, hr, tipX, tipY) {
+    const leftX = -brimRx * 0.88;
+    const rightX = brimRx * 0.78;
+    c.beginPath();
+    c.moveTo(leftX, brimY);
+    c.bezierCurveTo(
+      leftX - hr * 0.04, brimY - hr * 0.58,
+      tipX - hr * 0.2, tipY + hr * 0.4,
+      tipX, tipY
+    );
+    c.bezierCurveTo(
+      tipX + hr * 0.58, tipY + hr * 0.1,
+      rightX + hr * 0.1, brimY - hr * 0.68,
+      rightX, brimY
+    );
+    c.quadraticCurveTo((leftX + rightX) * 0.5, brimY + hr * 0.06, leftX, brimY);
+    c.closePath();
+  }
+
+  function drawSantaHat(c, hx, hy, hr, kind, pose) {
+    if (!SANTA_HATS) return;
+    const zoe = kind === "zoe";
+    const flop = pose === "flop";
+    const loaf = pose === "loaf";
+    c.save();
+    c.translate(hx, hy);
+    c.rotate(flop ? -0.18 : loaf ? -0.06 : -0.1);
+
+    const brimY = flop ? -hr * 0.58 : -hr * 0.74;
+    const brimRx = hr * (zoe ? 0.96 : 1.04);
+    const brimRy = hr * 0.15;
+    const tipX = -hr * (flop ? 0.92 : 1.12);
+    const tipY = -hr * (flop ? 1.38 : 1.78);
+
+    santaCapPath(c, brimRx, brimY, hr, tipX, tipY);
+    c.fillStyle = SANTA_RED;
+    c.fill();
+    ink(c, 2.7);
+
+    c.save();
+    santaCapPath(c, brimRx, brimY, hr, tipX, tipY);
+    c.clip();
+    c.fillStyle = "rgba(255, 176, 176, 0.3)";
+    c.beginPath();
+    c.ellipse(-hr * 0.02, brimY - hr * 0.55, hr * 0.22, hr * 0.48, -0.6, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    const fluff = [
+      [-0.82, 0.02, 0.22],
+      [-0.46, 0.08, 0.24],
+      [-0.08, 0.1, 0.25],
+      [0.32, 0.08, 0.24],
+      [0.74, 0.02, 0.22]
+    ];
+    c.fillStyle = SANTA_FUR;
+    for (let i = 0; i < fluff.length; i++) {
+      c.beginPath();
+      c.ellipse(fluff[i][0] * brimRx, brimY + fluff[i][1] * hr, fluff[i][2] * hr, fluff[i][2] * hr * 0.7, 0, 0, Math.PI * 2);
+      c.fill();
+    }
+    c.beginPath();
+    c.ellipse(0, brimY + hr * 0.02, brimRx, brimRy, 0, 0, Math.PI * 2);
+    c.fillStyle = SANTA_FUR;
+    c.fill();
+    ink(c, 2.5);
+
+    const pomR = hr * 0.26;
+    c.fillStyle = SANTA_FUR;
+    c.beginPath();
+    c.arc(tipX, tipY, pomR, 0, Math.PI * 2);
+    c.fill();
+    ink(c, 2.3);
+    c.fillStyle = "rgba(255,255,255,0.75)";
+    c.beginPath();
+    c.arc(tipX - pomR * 0.28, tipY - pomR * 0.28, pomR * 0.3, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+
   function drawEar(c, x, y, w, h, rot, notch) {
     c.save();
     c.translate(x, y);
@@ -1644,6 +1737,7 @@
     }
     whiskers(c, 10.5);
     c.restore();
+    drawSantaHat(c, headX, headY, headR, kind, "stand");
     c.restore();
   }
 
@@ -1698,6 +1792,7 @@
     c.stroke();
     whiskers(c, 8.5);
     c.restore();
+    drawSantaHat(c, hx, hy, hr, kind, "loaf");
     c.restore();
   }
 
@@ -1774,6 +1869,7 @@
     c.fill();
     whiskers(c, 7.5);
     c.restore();
+    drawSantaHat(c, hx, hy, hr, kind, "flop");
 
     const spin = now * 3.2;
     for (let i = 0; i < 3; i++) {
@@ -1894,7 +1990,7 @@
     drawStand(c, f.kind, x, y, face, g.s * (f.kind === "chloe" ? 1.16 : 1.15), blink, pose, { rot: rotExtra });
 
     if ((phase === "fight" || phase === "intro" || phase === "between") && !f.ko) {
-      const tagY = y - (f.kind === "chloe" ? 118 : 124) * g.s;
+      const tagY = y - ((f.kind === "chloe" ? 118 : 124) + (SANTA_HATS ? 18 : 0)) * g.s;
       drawTag(c, catName(f.kind), x, tagY, f.kind, f.isPlayer && phase !== "between");
       if (f.phase === "startup" && (f.move === "kick" || f.move === "bite")) {
         const u = f.phaseDur > 0 ? f.phaseT / f.phaseDur : 0;
@@ -1925,8 +2021,9 @@
     const ySit = g.seatTop + g.seatH * 0.5;
     drawLoaf(c, "zoe", g.seatCx - g.seatW * 0.24, ySit, 1, g.s * 1.05, blinkA);
     drawLoaf(c, "chloe", g.seatCx + g.seatW * 0.24, ySit, -1, g.s * 1.12, blinkB);
-    drawTag(c, "Zoe", g.seatCx - g.seatW * 0.24, ySit - 62 * g.s, "zoe", false);
-    drawTag(c, "Chloe", g.seatCx + g.seatW * 0.24, ySit - 70 * g.s, "chloe", false);
+    const hatLift = SANTA_HATS ? 18 : 0;
+    drawTag(c, "Zoe", g.seatCx - g.seatW * 0.24, ySit - (62 + hatLift) * g.s, "zoe", false);
+    drawTag(c, "Chloe", g.seatCx + g.seatW * 0.24, ySit - (70 + hatLift) * g.s, "chloe", false);
   }
 
   function drawParticles(c) {
@@ -2274,10 +2371,16 @@
       return {
         phase: phase, round: round,
         scores: { zoe: scores.zoe, chloe: scores.chloe },
-        timer: timer, player: pub(player), ai: pub(ai)
+        timer: timer, player: pub(player), ai: pub(ai),
+        santa: SANTA_HATS
       };
     }
   };
+
+  if (SANTA_HATS) {
+    const hats = document.querySelectorAll(".santa-hat");
+    for (let i = 0; i < hats.length; i++) hats[i].removeAttribute("hidden");
+  }
 
   resize();
   syncDom();
